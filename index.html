@@ -4,11 +4,11 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/png" href="/fabneon_logo_only.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Fabneon | Top Software Company in Bangladesh</title>
+    <title>Fabneon | Custom Software, ERP & Product Design</title>
     
     <!-- Core SEO Meta Tags -->
-    <meta name="description" content="Fabneon is a premier software company in Bangladesh specializing in scalable software, ERP systems, AI integration, and digital transformation for global enterprises." />
-    <meta name="keywords" content="Fabneon, Software Company in Bangladesh, IT Agency Bangladesh, Web Development Bangladesh, ERP systems, Custom Software, App Development, AI integration, Tech Partner" />
+    <meta name="description" content="Fabneon designs and builds clear, useful ERP platforms, operational systems, and custom business software from Rajshahi, Bangladesh." />
+    <meta name="keywords" content="Fabneon, custom software Bangladesh, ERP systems, product design, operational software, software company Rajshahi" />
     <meta name="author" content="Fabneon" />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
     <link rel="canonical" href="https://fabneon.com/" />
@@ -16,16 +16,16 @@
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://fabneon.com/" />
-    <meta property="og:title" content="Fabneon | Top Software Company in Bangladesh" />
-    <meta property="og:description" content="Fabneon is a premier software company in Bangladesh specializing in scalable software, ERP systems, and digital experiences that drive business transformation." />
+    <meta property="og:title" content="Fabneon | Complex software. Surprisingly simple." />
+    <meta property="og:description" content="Clear digital products for complex business operations—from ERP platforms to custom software." />
     <meta property="og:image" content="https://fabneon.com/fabneon_logo_dark.png" />
     <meta property="og:site_name" content="Fabneon" />
 
     <!-- Twitter -->
     <meta property="twitter:card" content="summary_large_image" />
     <meta property="twitter:url" content="https://fabneon.com/" />
-    <meta property="twitter:title" content="Fabneon | Top Software Company in Bangladesh" />
-    <meta property="twitter:description" content="Fabneon is a premier software company in Bangladesh specializing in scalable software, ERP systems, and digital experiences." />
+    <meta property="twitter:title" content="Fabneon | Complex software. Surprisingly simple." />
+    <meta property="twitter:description" content="Clear digital products for complex business operations—from ERP platforms to custom software." />
     <meta property="twitter:image" content="https://fabneon.com/fabneon_logo_dark.png" />
 
     <!-- Schema.org JSON-LD for AI Search & Google Knowledge Graph -->
@@ -36,7 +36,7 @@
       "name": "Fabneon",
       "url": "https://fabneon.com",
       "logo": "https://fabneon.com/fabneon_logo_only.png",
-      "description": "Fabneon is a premier software company in Bangladesh specializing in scalable software, ERP systems, and digital experiences that drive business transformation.",
+      "description": "Fabneon designs and builds ERP platforms, operational systems, and custom business software.",
       "address": {
         "@type": "PostalAddress",
         "addressLocality": "Rajshahi",
@@ -75,30 +75,11 @@
       }
     }
     </script>
-    <script>
-      (function() {
-        try {
-          var theme = localStorage.getItem('fabneon-theme');
-          var systemPrefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-          var calculatedTheme = theme || (systemPrefersDark ? 'dark' : 'light');
-          document.documentElement.setAttribute('data-theme', calculatedTheme);
-          if (calculatedTheme === 'light') {
-            document.documentElement.classList.add('light-theme-loader');
-          }
-        } catch(e) {}
-      })();
-    </script>
     <style>
-      /* Pre-mount loader styles to prevent FOUC */
       body {
         margin: 0;
-        background-color: var(--bg-primary, #0E0F12); /* Dark slate fallback */
+        background-color: #0b0c0f;
       }
-      html.light-theme-loader body {
-        background-color: var(--bg-primary, #F8F9FA);
-      }
-
-      /* Hide Vue app until CSS is loaded */
       #app:empty {
         display: none;
       }
@@ -107,15 +88,5 @@
   <body>
     <div id="app"></div>
     <script type="module" src="/src/main.ts"></script>
-    <script>
-      // The initial loader will be removed by Vue, but we can also ensure it fades out
-      window.addEventListener('load', () => {
-        const loader = document.getElementById('initial-loader');
-        if (loader) {
-          loader.style.opacity = '0';
-          setTimeout(() => loader.remove(), 500);
-        }
-      });
-    </script>
   </body>
 </html>
