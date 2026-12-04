@@ -1,59 +1,71 @@
+# =====================================================================
+# Fabneon Technologies Limited — Search, AI & GEO Crawler Directives
+# https://fabneon.com/robots.txt
+# =====================================================================
+
 User-agent: *
 Allow: /
+Disallow: /admin
+Disallow: /admin/
+Disallow: /api/admin/
+Disallow: /api/auth/
 
-# Dedicated Search Engine Crawlers
+# Search Engine & AI Retrieval Crawlers
 User-agent: Googlebot
 Allow: /
-
-User-agent: Googlebot-Image
-Allow: /
+Disallow: /admin
+Disallow: /api/admin/
+Disallow: /api/auth/
 
 User-agent: Bingbot
 Allow: /
+Disallow: /admin
+Disallow: /api/admin/
+Disallow: /api/auth/
 
-User-agent: DuckDuckBot
+User-agent: OAI-SearchBot
 Allow: /
+Disallow: /admin
+Disallow: /api/admin/
+Disallow: /api/auth/
 
-User-agent: Slurp
+User-agent: ChatGPT-User
 Allow: /
-
-User-agent: Baiduspider
-Allow: /
-
-User-agent: YandexBot
-Allow: /
-
-# Dedicated AI Search & Agent Crawlers
-User-agent: Google-Extended
-Allow: /
-
-User-agent: GoogleOther
-Allow: /
+Disallow: /admin
+Disallow: /api/admin/
+Disallow: /api/auth/
 
 User-agent: GPTBot
 Allow: /
+Disallow: /admin
+Disallow: /api/admin/
+Disallow: /api/auth/
 
 User-agent: ClaudeBot
 Allow: /
+Disallow: /admin
+Disallow: /api/admin/
+Disallow: /api/auth/
 
 User-agent: PerplexityBot
 Allow: /
+Disallow: /admin
+Disallow: /api/admin/
+Disallow: /api/auth/
 
-User-agent: Applebot
+User-agent: Google-Extended
 Allow: /
+Disallow: /admin
+Disallow: /api/admin/
+Disallow: /api/auth/
 
 User-agent: Applebot-Extended
 Allow: /
+Disallow: /admin
+Disallow: /api/admin/
+Disallow: /api/auth/
 
-User-agent: Bytespider
-Allow: /
-
-User-agent: CCBot
-Allow: /
-
-User-agent: cohere-ai
-Allow: /
-
-# XML Sitemap Specification
+# Machine-Readable AI & Sitemap Discovery
+# LLMs Index: https://fabneon.com/llms.txt
+# LLMs Full Context: https://fabneon.com/llms-full.txt
 Sitemap: https://fabneon.com/sitemap.xml
-Host: fabneon.com

@@ -2,12 +2,89 @@ import { ref, computed, nextTick } from 'vue';
 import { caseStudies, type CaseStudyData } from '../data/caseStudies';
 import { blogPosts, type BlogPost } from '../data/blogPosts';
 
-export type AppPage = 'home' | 'case-studies' | 'terms' | 'privacy' | 'case-study' | 'blog-post';
+export type AppPage = 
+  | 'home' 
+  | 'about' 
+  | 'services' 
+  | 'ai-solutions' 
+  | 'products' 
+  | 'case-studies' 
+  | 'case-study' 
+  | 'industries' 
+  | 'blog' 
+  | 'blog-post' 
+  | 'careers' 
+  | 'contact' 
+  | 'terms' 
+  | 'privacy';
 
 const SITE_CANONICAL_BASE = 'https://fabneon.com';
 
 const HOME_META_TITLE = 'Fabneon Technologies | Software Company in Rajshahi & Bangladesh';
 const HOME_META_DESC = 'Fabneon Technologies Limited architects scalable enterprise ERPs, cloud SaaS systems (RepairSoft, FabPharma), and applied AI platforms in Bangladesh.';
+
+const PAGE_META_MAP: Record<string, { title: string; desc: string; canonical: string }> = {
+  'home': {
+    title: 'Fabneon Technologies | Software Company in Rajshahi & Bangladesh',
+    desc: 'Fabneon Technologies Limited architects scalable enterprise ERPs, cloud SaaS systems (RepairSoft, FabPharma), and applied AI platforms in Bangladesh.',
+    canonical: '/'
+  },
+  'about': {
+    title: 'About Fabneon Technologies Limited | Leadership & Engineering Center Rajshahi',
+    desc: 'Founded in 2024 in Rajshahi under the leadership of Mahfuz Ahmad & Golam Rabbani, Fabneon Technologies Limited engineers mission-critical enterprise systems and applied AI.',
+    canonical: '/about'
+  },
+  'services': {
+    title: 'Custom Enterprise Software Development | Cloud SaaS & ERP Systems | Fabneon',
+    desc: 'Custom enterprise software engineering, POS architectures, microservices, and high-concurrency cloud systems built with sub-second performance.',
+    canonical: '/software-development'
+  },
+  'ai-solutions': {
+    title: 'Applied AI Solutions | Chatbots, RPA, AI-ERP & Document Processing | Fabneon',
+    desc: 'Production-ready applied AI pipelines: 24/7 bilingual e-commerce chatbots, RPA document parsers, predictive ERPs, and natural language analytics.',
+    canonical: '/ai-solutions'
+  },
+  'products': {
+    title: 'Proprietary Software Products & Verified Reviews | FabPharma & RepairSoft',
+    desc: 'Explore Fabneon proprietary software platforms including FabPharma (AI Pharmacy OS), RepairSoft, Centraio ERP, and Madrasah Management System with verified user reviews.',
+    canonical: '/products'
+  },
+  'case-studies': {
+    title: 'Enterprise Case Studies & Architecture Specs | Fabneon Technologies Limited',
+    desc: 'Explore all enterprise software case studies, cloud SaaS platforms, and digital ecosystems engineered by Fabneon Technologies Limited.',
+    canonical: '/case-studies'
+  },
+  'industries': {
+    title: 'Industries Served | Pharmacy, E-Commerce, Manufacturing & EdTech | Fabneon',
+    desc: 'Tailored software and AI solutions for pharmaceuticals, retail supply chains, repair service centers, educational academies, and healthcare.',
+    canonical: '/industries'
+  },
+  'blog': {
+    title: 'Engineering Blog & Architectural Benchmarks | Fabneon Technologies',
+    desc: 'Deep dives into sub-second web performance, enterprise ERP database indexing, applied AI integration, and modern software architecture.',
+    canonical: '/blog'
+  },
+  'careers': {
+    title: 'Careers at Fabneon Technologies Limited | Rajshahi Engineering Hub',
+    desc: 'Join our high-velocity software engineering and AI team in Rajshahi. Explore open roles for frontend, backend, and applied AI developers.',
+    canonical: '/careers'
+  },
+  'contact': {
+    title: 'Contact Fabneon Technologies | Get Instant Quotation & Consultation',
+    desc: 'Connect with lead architects at Fabneon Technologies Limited in Rajshahi. Get instant quotations for ERP, SaaS, and applied AI projects.',
+    canonical: '/contact'
+  },
+  'terms': {
+    title: 'Terms & Conditions | Fabneon Technologies Limited',
+    desc: 'Terms of service and legal conditions for Fabneon Technologies Limited.',
+    canonical: '/terms'
+  },
+  'privacy': {
+    title: 'Privacy Policy | Fabneon Technologies Limited',
+    desc: 'Privacy policy and data governance at Fabneon Technologies Limited.',
+    canonical: '/privacy'
+  }
+};
 
 export function updateMetaTags(title: string, desc: string, canonicalPath: string) {
   if (typeof document === 'undefined') return;
@@ -50,11 +127,34 @@ function getInitialRouting() {
     return { page: 'home' as AppPage, caseStudyId: 'gkiti', blogSlug: 'best-software-company-in-rajshahi' };
   }
 
-  const path = window.location.pathname;
+  const path = window.location.pathname.replace(/\/$/, '') || '/';
   const hash = window.location.hash;
 
-  // Pathname routing check
-  if (path === '/case-studies' || path === '/case-studies/') {
+  if (path === '/about' || hash === '#about') {
+    return { page: 'about' as AppPage, caseStudyId: 'gkiti', blogSlug: 'best-software-company-in-rajshahi' };
+  }
+  if (path === '/software-development' || path === '/services' || hash === '#services' || hash === '#software-development') {
+    return { page: 'services' as AppPage, caseStudyId: 'gkiti', blogSlug: 'best-software-company-in-rajshahi' };
+  }
+  if (path === '/ai-solutions' || hash === '#ai-solutions') {
+    return { page: 'ai-solutions' as AppPage, caseStudyId: 'gkiti', blogSlug: 'best-software-company-in-rajshahi' };
+  }
+  if (path === '/products' || hash === '#products') {
+    return { page: 'products' as AppPage, caseStudyId: 'gkiti', blogSlug: 'best-software-company-in-rajshahi' };
+  }
+  if (path === '/industries' || hash === '#industries') {
+    return { page: 'industries' as AppPage, caseStudyId: 'gkiti', blogSlug: 'best-software-company-in-rajshahi' };
+  }
+  if (path === '/careers' || hash === '#careers') {
+    return { page: 'careers' as AppPage, caseStudyId: 'gkiti', blogSlug: 'best-software-company-in-rajshahi' };
+  }
+  if (path === '/contact' || hash === '#contact') {
+    return { page: 'contact' as AppPage, caseStudyId: 'gkiti', blogSlug: 'best-software-company-in-rajshahi' };
+  }
+  if (path === '/blog' || hash === '#blog') {
+    return { page: 'blog' as AppPage, caseStudyId: 'gkiti', blogSlug: 'best-software-company-in-rajshahi' };
+  }
+  if (path === '/case-studies' || hash === '#case-studies') {
     return { page: 'case-studies' as AppPage, caseStudyId: 'gkiti', blogSlug: 'best-software-company-in-rajshahi' };
   }
   if (path.startsWith('/case-study/')) {
@@ -65,10 +165,10 @@ function getInitialRouting() {
     const slug = path.replace('/blog/', '').replace(/\/$/, '');
     return { page: 'blog-post' as AppPage, caseStudyId: 'gkiti', blogSlug: slug };
   }
-  if (path === '/terms' || path === '/terms/') {
+  if (path === '/terms' || hash === '#terms') {
     return { page: 'terms' as AppPage, caseStudyId: 'gkiti', blogSlug: 'best-software-company-in-rajshahi' };
   }
-  if (path === '/privacy' || path === '/privacy/') {
+  if (path === '/privacy' || hash === '#privacy') {
     return { page: 'privacy' as AppPage, caseStudyId: 'gkiti', blogSlug: 'best-software-company-in-rajshahi' };
   }
 
@@ -80,12 +180,6 @@ function getInitialRouting() {
   if (hash.startsWith('#blog-')) {
     const slug = hash.replace('#blog-', '');
     return { page: 'blog-post' as AppPage, caseStudyId: 'gkiti', blogSlug: slug };
-  }
-  if (hash === '#terms') {
-    return { page: 'terms' as AppPage, caseStudyId: 'gkiti', blogSlug: 'best-software-company-in-rajshahi' };
-  }
-  if (hash === '#privacy') {
-    return { page: 'privacy' as AppPage, caseStudyId: 'gkiti', blogSlug: 'best-software-company-in-rajshahi' };
   }
 
   return { page: 'home' as AppPage, caseStudyId: 'gkiti', blogSlug: 'best-software-company-in-rajshahi' };
@@ -177,43 +271,35 @@ export function useAppRouter() {
 
   const navigateTo = (page: AppPage) => {
     currentPage.value = page;
-    if (page === 'case-studies') {
-      try { window.history.pushState(null, '', '/case-studies'); } catch (_) { window.location.hash = 'all-case-studies'; }
-      updateMetaTags(
-        'Enterprise Case Studies & Architecture Specs | Fabneon Technologies Limited',
-        'Explore all enterprise software case studies, cloud SaaS platforms, and digital ecosystems engineered by Fabneon Technologies Limited.',
-        '/case-studies'
-      );
-    } else if (page === 'terms') {
-      try { window.history.pushState(null, '', '/terms'); } catch (_) { window.location.hash = 'terms'; }
-      updateMetaTags('Terms & Conditions | Fabneon Technologies Limited', 'Terms of service and legal conditions for Fabneon Technologies Limited.', '/terms');
-    } else if (page === 'privacy') {
-      try { window.history.pushState(null, '', '/privacy'); } catch (_) { window.location.hash = 'privacy'; }
-      updateMetaTags('Privacy Policy | Fabneon Technologies Limited', 'Privacy policy and data governance at Fabneon Technologies Limited.', '/privacy');
-    } else {
-      try { window.history.pushState(null, '', '/'); } catch (_) { window.location.hash = ''; }
-      updateMetaTags(HOME_META_TITLE, HOME_META_DESC, '/');
+    const meta = PAGE_META_MAP[page] || PAGE_META_MAP['home'];
+    try {
+      window.history.pushState(null, '', meta.canonical);
+    } catch (_) {
+      window.location.hash = page === 'home' ? '' : page;
     }
+    updateMetaTags(meta.title, meta.desc, meta.canonical);
     window.scrollTo({ top: 0, behavior: 'instant' });
   };
 
   const handleRoutingSync = () => {
     if (typeof window === 'undefined') return;
 
-    const path = window.location.pathname;
+    const path = window.location.pathname.replace(/\/$/, '') || '/';
     const hash = window.location.hash;
 
-    // Path-based match
-    if (path === '/case-studies' || path === '/case-studies/') {
-      currentPage.value = 'case-studies';
-      updateMetaTags(
-        'Enterprise Case Studies & Architecture Specs | Fabneon Technologies Limited',
-        'Explore all enterprise software case studies, cloud SaaS platforms, and digital ecosystems engineered by Fabneon Technologies Limited.',
-        '/case-studies'
-      );
-      window.scrollTo({ top: 0, behavior: 'instant' });
-      return;
+    // Direct multi-page matches
+    const pageKeys: AppPage[] = ['about', 'services', 'ai-solutions', 'products', 'industries', 'careers', 'contact', 'blog', 'case-studies', 'terms', 'privacy'];
+    for (const key of pageKeys) {
+      const canonical = PAGE_META_MAP[key]?.canonical;
+      if (path === canonical || path === `/${key}` || hash === `#${key}` || (key === 'services' && path === '/software-development')) {
+        currentPage.value = key;
+        const meta = PAGE_META_MAP[key];
+        updateMetaTags(meta.title, meta.desc, meta.canonical);
+        window.scrollTo({ top: 0, behavior: 'instant' });
+        return;
+      }
     }
+
     if (path.startsWith('/case-study/')) {
       const id = path.replace('/case-study/', '').replace(/\/$/, '');
       if (caseStudies.some(c => c.id === id)) {
@@ -238,18 +324,6 @@ export function useAppRouter() {
         return;
       }
     }
-    if (path === '/terms' || path === '/terms/') {
-      currentPage.value = 'terms';
-      updateMetaTags('Terms & Conditions | Fabneon Technologies Limited', 'Terms of service and legal conditions for Fabneon Technologies Limited.', '/terms');
-      window.scrollTo({ top: 0, behavior: 'instant' });
-      return;
-    }
-    if (path === '/privacy' || path === '/privacy/') {
-      currentPage.value = 'privacy';
-      updateMetaTags('Privacy Policy | Fabneon Technologies Limited', 'Privacy policy and data governance at Fabneon Technologies Limited.', '/privacy');
-      window.scrollTo({ top: 0, behavior: 'instant' });
-      return;
-    }
 
     // Hash-based fallback match
     if (hash.startsWith('#case-study-')) {
@@ -269,37 +343,9 @@ export function useAppRouter() {
         return;
       }
     }
-    if (hash === '#terms') {
-      currentPage.value = 'terms';
-      return;
-    }
-    if (hash === '#privacy') {
-      currentPage.value = 'privacy';
-      return;
-    }
-    if (hash === '#blog' && currentPage.value === 'blog-post') {
-      currentPage.value = 'home';
-      nextTick(() => {
-        setTimeout(() => {
-          scrollToTarget('blog');
-        }, 60);
-      });
-      return;
-    }
-    if (currentPage.value !== 'home' &&
-        !path.startsWith('/case-study/') &&
-        !path.startsWith('/blog/') &&
-        path !== '/case-studies' &&
-        path !== '/case-studies/' &&
-        path !== '/terms' &&
-        path !== '/privacy' &&
-        !hash.startsWith('#case-study-') &&
-        !hash.startsWith('#blog-') &&
-        hash !== '#terms' &&
-        hash !== '#privacy') {
-      currentPage.value = 'home';
-      updateMetaTags(HOME_META_TITLE, HOME_META_DESC, '/');
-    }
+
+    currentPage.value = 'home';
+    updateMetaTags(HOME_META_TITLE, HOME_META_DESC, '/');
   };
 
   return {

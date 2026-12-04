@@ -5,8 +5,8 @@ import { scrollToTarget } from '../../composables/useAppRouter';
 </script>
 
 <template>
-  <section class="hero overflow-hidden [isolation:isolate]" id="home">
-    <!-- ParticleVortex dot matrix commented out as requested -->
+  <section class="hero relative overflow-hidden [isolation:isolate]" id="home">
+    <!-- Particle effect commented out as requested -->
     <!-- <ParticleVortex /> -->
     <div class="hero-bg-glow"></div>
     <div class="hero-bg-glow-2"></div>
@@ -21,28 +21,28 @@ import { scrollToTarget } from '../../composables/useAppRouter';
 
           <!-- Calibrated, readable, responsive Hero Title -->
           <h1 class="hero-title font-extrabold text-[var(--text-primary)] tracking-tight mb-4">
-            Premier Software Company in <br class="hidden sm:inline">
+            Premier Software &amp; AI Company in <br class="hidden sm:inline">
             <span class="text-gradient">Rajshahi &amp; Bangladesh</span>
           </h1>
 
           <p class="hero-subtitle text-center md:text-left mx-auto md:mx-0 text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed max-w-xl mb-8 md:mb-9">
-            We architect mission-critical enterprise ERPs, high-throughput cloud SaaS platforms (RepairSoft, FabPharma), and government-accredited digital ecosystems. Delivering scalable, secure software engineering with sub-second performance for industry leaders.
+            <strong>Empowering Businesses Through Intelligent Software and AI Innovation.</strong> We architect mission-critical enterprise ERPs, cloud SaaS platforms (RepairSoft, FabPharma), and applied AI systems (chatbots, business automation, OCR document processing) delivering sub-second performance for industry leaders.
           </p>
 
           <div class="hero-cta flex flex-wrap justify-center md:justify-start gap-3.5 sm:gap-4">
             <a 
-              href="#case-studies" 
+              href="#ai-solutions" 
               class="btn btn-primary btn-lg magnetic cursor-pointer shadow-lg" 
-              @click.prevent="scrollToTarget('case-studies')"
+              @click.prevent="scrollToTarget('ai-solutions')"
             >
-              Explore Case Studies
+              Explore AI Solutions
             </a>
             <a 
-              href="#services" 
+              href="#contact" 
               class="btn btn-outline-purple btn-lg magnetic cursor-pointer" 
-              @click.prevent="scrollToTarget('services')"
+              @click.prevent="scrollToTarget('contact')"
             >
-              Our Expertise
+              Get Instant Quotation
             </a>
           </div>
         </div>

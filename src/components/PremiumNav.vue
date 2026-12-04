@@ -2,7 +2,6 @@
 import { ref, onMounted, onUnmounted, computed } from 'vue';
 
 const props = withDefaults(defineProps<{
-  items: { label: string; href: string }[];
   theme: 'light' | 'dark';
   currentPage?: string;
 }>(), {
@@ -11,76 +10,42 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   (e: 'toggle-theme'): void;
-  (e: 'navigate', targetId: string): void;
+  (e: 'navigate', page: string): void;
 }>();
 
 const isScrolled = ref(false);
 const isMobileMenuOpen = ref(false);
-const activeSection = ref('#home');
-let ticking = false;
+const openDropdown = ref<string | null>(null);
+let closeTimer: any = null;
 
 const logoSrc = computed(() => 
   props.theme === 'dark' ? '/fabneon_logo_dark.png' : '/fabneon_logo_light.png'
 );
 
-const updateScrollState = () => {
-  isScrolled.value = window.scrollY > 40;
-  
-  if (props.currentPage === 'case-study' || props.currentPage === 'case-studies') {
-    activeSection.value = '#case-studies';
-    return;
-  }
-  if (props.currentPage === 'blog-post') {
-    activeSection.value = '#blog';
-    return;
-  }
+const showDropdown = (name: string) => {
+  if (closeTimer) clearTimeout(closeTimer);
+  openDropdown.value = name;
+};
 
-  const sections = props.items.map(item => document.querySelector(item.href)).filter(Boolean);
-  let current = '#home';
-  for (const section of sections) {
-    if (section && window.scrollY >= (section as HTMLElement).offsetTop - 180) {
-      current = `#${section.id}`;
-    }
-  }
-  activeSection.value = current;
-  ticking = false;
+const hideDropdown = () => {
+  closeTimer = setTimeout(() => {
+    openDropdown.value = null;
+  }, 160);
+};
+
+const handlePageNav = (page: string) => {
+  isMobileMenuOpen.value = false;
+  openDropdown.value = null;
+  emit('navigate', page);
 };
 
 const handleScroll = () => {
-  if (!ticking) {
-    window.requestAnimationFrame(updateScrollState);
-    ticking = true;
-  }
-};
-
-const handleNavClick = (e: MouseEvent, href: string) => {
-  if (href.startsWith('#')) {
-    e.preventDefault();
-    isMobileMenuOpen.value = false;
-    const targetId = href.substring(1);
-
-    if (props.currentPage !== 'home') {
-      emit('navigate', targetId);
-      return;
-    }
-
-    const targetEl = document.getElementById(targetId);
-    if (targetEl) {
-      const navOffset = 110;
-      const elTop = targetEl.getBoundingClientRect().top + window.pageYOffset;
-      window.scrollTo({
-        top: Math.max(0, elTop - navOffset),
-        behavior: 'smooth'
-      });
-      history.pushState(null, '', href);
-      activeSection.value = href;
-    }
-  }
+  isScrolled.value = window.scrollY > 30;
 };
 
 onMounted(() => {
   window.addEventListener('scroll', handleScroll, { passive: true });
-  updateScrollState();
+  handleScroll();
 });
 
 onUnmounted(() => {
@@ -93,27 +58,145 @@ onUnmounted(() => {
     <header class="pill-nav" :class="{ 'is-scrolled': isScrolled }">
       <div class="nav-container">
         
-        <!-- Logo -->
-        <a href="#home" class="nav-brand" @click="handleNavClick($event, '#home')">
-          <img :src="logoSrc" alt="Fabneon Technologies Limited — Premier Software Company Logo" class="nav-logo-img" width="160" height="40" />
+        <!-- Brand Logo -->
+        <a href="/" class="nav-brand" @click.prevent="handlePageNav('home')">
+          <img :src="logoSrc" alt="Fabneon Technologies Limited — Premier Software Company Logo" class="nav-logo-img" width="150" height="36" />
         </a>
 
-        <!-- Desktop Navigation -->
+        <!-- Desktop Multi-Page Grouped Navigation -->
         <nav class="nav-menu">
-          <a 
-            v-for="item in items" 
-            :key="item.href"
-            :href="item.href"
+          <button 
+            type="button"
             class="pill-link"
-            :class="{ 'active': activeSection === item.href }"
-            @click="handleNavClick($event, item.href)"
+            :class="{ 'active': currentPage === 'home' }"
+            @click="handlePageNav('home')"
           >
-            {{ item.label }}
-          </a>
+            Home
+          </button>
+
+          <!-- Solutions Dropdown -->
+          <div class="nav-dropdown-wrapper" @mouseenter="showDropdown('solutions')" @mouseleave="hideDropdown">
+            <button 
+              type="button"
+              class="pill-link flex items-center gap-1 cursor-pointer"
+              :class="{ 'active': ['services', 'ai-solutions', 'industries'].includes(currentPage || '') }"
+            >
+              <span>Solutions</span>
+              <svg class="w-3 h-3 transition-transform" :class="{ 'rotate-180': openDropdown === 'solutions' }" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+
+            <div v-if="openDropdown === 'solutions'" class="nav-dropdown-menu">
+              <button type="button" @click="handlePageNav('ai-solutions')" class="dropdown-item">
+                <div class="dropdown-item-title text-[var(--brand-purple-light)]">Applied AI Solutions</div>
+                <div class="dropdown-item-sub">Chatbots, RPA, AI ERP, Document OCR & Dashboards</div>
+              </button>
+              <button type="button" @click="handlePageNav('services')" class="dropdown-item">
+                <div class="dropdown-item-title text-[var(--brand-teal-light)]">Software Development</div>
+                <div class="dropdown-item-sub">Enterprise Cloud SaaS, POS, Microservices & APIs</div>
+              </button>
+              <button type="button" @click="handlePageNav('industries')" class="dropdown-item">
+                <div class="dropdown-item-title text-[var(--brand-gold)]">Industries Served</div>
+                <div class="dropdown-item-sub">Pharmacy, E-Commerce, Repair Labs & EdTech</div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Products Dropdown -->
+          <div class="nav-dropdown-wrapper" @mouseenter="showDropdown('products')" @mouseleave="hideDropdown">
+            <button 
+              type="button"
+              class="pill-link flex items-center gap-1 cursor-pointer"
+              :class="{ 'active': currentPage === 'products' }"
+              @click="handlePageNav('products')"
+            >
+              <span>Products</span>
+              <svg class="w-3 h-3 transition-transform" :class="{ 'rotate-180': openDropdown === 'products' }" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+
+            <div v-if="openDropdown === 'products'" class="nav-dropdown-menu">
+              <button type="button" @click="handlePageNav('products')" class="dropdown-item border-b border-[var(--border-muted)] pb-2 mb-1">
+                <div class="dropdown-item-title">All Products &amp; Verified Reviews</div>
+                <div class="dropdown-item-sub">Compare ratings, architecture &amp; live demos</div>
+              </button>
+              <button type="button" @click="handlePageNav('products')" class="dropdown-item">
+                <div class="flex items-center justify-between">
+                  <div class="dropdown-item-title">FabPharma AI OS</div>
+                  <span class="text-[10px] font-bold text-amber-400">★ 5.0</span>
+                </div>
+                <div class="dropdown-item-sub">Best Pharmacy Software with proactive AI expiry radar</div>
+              </button>
+              <button type="button" @click="handlePageNav('products')" class="dropdown-item">
+                <div class="flex items-center justify-between">
+                  <div class="dropdown-item-title">RepairSoft</div>
+                  <span class="text-[10px] font-bold text-amber-400">★ 4.9</span>
+                </div>
+                <div class="dropdown-item-sub">Electronics workshop repair OS &amp; parts inventory</div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Case Studies Link -->
+          <button 
+            type="button"
+            class="pill-link"
+            :class="{ 'active': ['case-studies', 'case-study'].includes(currentPage || '') }"
+            @click="handlePageNav('case-studies')"
+          >
+            Case Studies
+          </button>
+
+          <!-- Company Dropdown -->
+          <div class="nav-dropdown-wrapper" @mouseenter="showDropdown('company')" @mouseleave="hideDropdown">
+            <button 
+              type="button"
+              class="pill-link flex items-center gap-1 cursor-pointer"
+              :class="{ 'active': ['about', 'blog', 'blog-post', 'careers'].includes(currentPage || '') }"
+            >
+              <span>Company</span>
+              <svg class="w-3 h-3 transition-transform" :class="{ 'rotate-180': openDropdown === 'company' }" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+
+            <div v-if="openDropdown === 'company'" class="nav-dropdown-menu">
+              <button type="button" @click="handlePageNav('about')" class="dropdown-item">
+                <div class="dropdown-item-title text-[var(--brand-teal-light)]">About Fabneon</div>
+                <div class="dropdown-item-sub">Founders story, Rajshahi engineering center &amp; values</div>
+              </button>
+              <button type="button" @click="handlePageNav('blog')" class="dropdown-item">
+                <div class="dropdown-item-title text-[var(--brand-purple-light)]">Engineering Blog</div>
+                <div class="dropdown-item-sub">Architecture blueprints, database scaling &amp; AI research</div>
+              </button>
+              <button type="button" @click="handlePageNav('careers')" class="dropdown-item">
+                <div class="dropdown-item-title text-[var(--brand-gold)]">Careers &amp; Open Roles</div>
+                <div class="dropdown-item-sub">Join our engineering hub in Rajshahi</div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Contact Link -->
+          <button 
+            type="button"
+            class="pill-link"
+            :class="{ 'active': currentPage === 'contact' }"
+            @click="handlePageNav('contact')"
+          >
+            Contact
+          </button>
         </nav>
 
         <!-- Actions & Mobile Toggle -->
         <div class="nav-actions-wrapper">
+          <!-- WhatsApp Quick Contact -->
+          <a 
+            href="https://wa.me/8801569149839" 
+            target="_blank" 
+            rel="noopener noreferrer"
+            class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-[#25D366]/15 text-[#25D366] border border-[#25D366]/30 hover:bg-[#25D366]/25 transition-colors"
+            title="Chat directly with Lead Architect on WhatsApp"
+          >
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+            <span>WhatsApp</span>
+          </a>
+
           <!-- Theme Switcher -->
           <button 
             class="theme-toggle" 
@@ -126,9 +209,9 @@ onUnmounted(() => {
           </button>
 
           <!-- Desktop CTA Button -->
-          <a href="#contact" class="nav-cta-btn" @click="handleNavClick($event, '#contact')">
+          <button type="button" class="nav-cta-btn cursor-pointer" @click="handlePageNav('contact')">
             <span>Start Project</span>
-          </a>
+          </button>
 
           <!-- Mobile Hamburger -->
           <button class="mobile-toggle" @click="isMobileMenuOpen = !isMobileMenuOpen" :class="{ 'is-open': isMobileMenuOpen }" aria-label="Toggle Menu">
@@ -140,21 +223,25 @@ onUnmounted(() => {
 
       </div>
 
-      <!-- Mobile Dropdown -->
+      <!-- Mobile Dropdown Navigation -->
       <div class="mobile-menu" :class="{ 'is-open': isMobileMenuOpen }">
         <nav class="mobile-nav">
-          <a 
-            v-for="item in items" 
-            :key="item.href"
-            :href="item.href"
-            class="mobile-link"
-            @click="handleNavClick($event, item.href)"
-          >
-            {{ item.label }}
+          <button type="button" class="mobile-link text-left" @click="handlePageNav('home')">Home</button>
+          <button type="button" class="mobile-link text-left" @click="handlePageNav('about')">About Fabneon</button>
+          <button type="button" class="mobile-link text-left" @click="handlePageNav('ai-solutions')">Applied AI Solutions</button>
+          <button type="button" class="mobile-link text-left" @click="handlePageNav('services')">Software Development</button>
+          <button type="button" class="mobile-link text-left" @click="handlePageNav('products')">Proprietary Products &amp; Reviews</button>
+          <button type="button" class="mobile-link text-left" @click="handlePageNav('case-studies')">Enterprise Case Studies</button>
+          <button type="button" class="mobile-link text-left" @click="handlePageNav('industries')">Industries Served</button>
+          <button type="button" class="mobile-link text-left" @click="handlePageNav('blog')">Engineering Blog</button>
+          <button type="button" class="mobile-link text-left" @click="handlePageNav('careers')">Careers</button>
+          <button type="button" class="mobile-link text-left" @click="handlePageNav('contact')">Contact &amp; Quotation</button>
+          <a href="https://wa.me/8801569149839" target="_blank" rel="noopener noreferrer" class="mobile-cta-btn bg-[#25D366] text-black">
+            WhatsApp Live Chat
           </a>
-          <a href="#contact" class="mobile-cta-btn" @click="handleNavClick($event, '#contact')">
+          <button type="button" class="mobile-cta-btn mt-2 cursor-pointer" @click="handlePageNav('contact')">
             Start Project
-          </a>
+          </button>
         </nav>
       </div>
     </header>
@@ -162,13 +249,77 @@ onUnmounted(() => {
 </template>
 
 <style scoped>
+.nav-dropdown-wrapper {
+  position: relative;
+}
+
+.nav-dropdown-menu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  margin-top: 0.6rem;
+  width: 290px;
+  padding: 0.5rem;
+  border-radius: 1rem;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45);
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  z-index: 100;
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+}
+
+[data-theme='dark'] .nav-dropdown-menu {
+  background: rgba(22, 24, 29, 0.95);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+[data-theme='light'] .nav-dropdown-menu {
+  background: rgba(255, 255, 255, 0.98);
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.12);
+}
+
+.dropdown-item {
+  width: 100%;
+  padding: 0.6rem 0.75rem;
+  border-radius: 0.75rem;
+  text-align: left;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+[data-theme='dark'] .dropdown-item:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+[data-theme='light'] .dropdown-item:hover {
+  background: rgba(0, 0, 0, 0.04);
+}
+
+.dropdown-item-title {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 0.15rem;
+}
+
+.dropdown-item-sub {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  line-height: 1.25;
+}
+
 .pill-nav-wrapper {
   position: fixed;
   top: 1.25rem;
-  left: 1rem;
-  right: 1rem;
+  left: 0.75rem;
+  right: 0.75rem;
   width: auto;
-  max-width: 1080px;
+  max-width: 1320px;
   margin: 0 auto;
   z-index: 1000;
   pointer-events: none;
@@ -258,9 +409,14 @@ onUnmounted(() => {
   .nav-menu {
     display: flex;
     align-items: center;
-    gap: 0.15rem;
-    padding: 0.25rem;
+    gap: 0.1rem;
+    padding: 0.2rem;
     border-radius: 9999px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .nav-menu::-webkit-scrollbar {
+    display: none;
   }
   
   [data-theme='dark'] .nav-menu {
@@ -276,12 +432,12 @@ onUnmounted(() => {
 
 .pill-link {
   color: var(--text-secondary);
-  font-size: 0.86rem;
+  font-size: 0.78rem;
   font-weight: 500;
-  letter-spacing: 0.01em;
+  letter-spacing: -0.01em;
   text-decoration: none;
   white-space: nowrap;
-  padding: 0.42rem 0.95rem;
+  padding: 0.35rem 0.62rem;
   border-radius: 9999px;
   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
   display: inline-block;

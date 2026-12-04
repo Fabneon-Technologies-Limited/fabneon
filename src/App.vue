@@ -17,15 +17,19 @@ import PremiumNav from './components/PremiumNav.vue';
 // Modular Home Sections
 import HeroSection from './components/sections/HeroSection.vue';
 import PartnersSection from './components/sections/PartnersSection.vue';
+import AboutSection from './components/sections/AboutSection.vue';
 import ServicesSection from './components/sections/ServicesSection.vue';
+import AiSolutionsSection from './components/sections/AiSolutionsSection.vue';
+import ProductsSection from './components/sections/ProductsSection.vue';
+import PortfolioSection from './components/sections/PortfolioSection.vue';
 import CaseStudiesSection from './components/sections/CaseStudiesSection.vue';
-import BlogSection from './components/BlogSection.vue';
+import IndustriesSection from './components/sections/IndustriesSection.vue';
 import ProcessSection from './components/sections/ProcessSection.vue';
 import ImpactSection from './components/sections/ImpactSection.vue';
-import AboutSection from './components/sections/AboutSection.vue';
-import PortfolioSection from './components/sections/PortfolioSection.vue';
 import TestimonialsSection from './components/sections/TestimonialsSection.vue';
 import TechStackSection from './components/sections/TechStackSection.vue';
+import BlogSection from './components/BlogSection.vue';
+import CareersSection from './components/sections/CareersSection.vue';
 import FaqSection from './components/sections/FaqSection.vue';
 import ContactSection from './components/sections/ContactSection.vue';
 import FooterSection from './components/sections/FooterSection.vue';
@@ -53,23 +57,23 @@ const {
   scrollToTarget
 } = useAppRouter();
 
-const handleNavAction = (targetId: string) => {
-  currentPage.value = 'home';
-  try {
-    window.history.pushState(null, '', `/#${targetId}`);
-  } catch (_) {
-    window.location.hash = targetId;
+const handleNavAction = (target: string) => {
+  const pages = ['home', 'about', 'services', 'ai-solutions', 'products', 'case-studies', 'industries', 'blog', 'careers', 'contact', 'terms', 'privacy'];
+  if (pages.includes(target)) {
+    navigateTo(target as any);
+  } else {
+    currentPage.value = 'home';
+    try {
+      window.history.pushState(null, '', `/#${target}`);
+    } catch (_) {
+      window.location.hash = target;
+    }
+    nextTick(() => {
+      setTimeout(() => {
+        scrollToTarget(target, true);
+      }, 60);
+    });
   }
-  updateMetaTags(
-    'Fabneon Technologies | Software Company in Rajshahi & Bangladesh',
-    'Fabneon Technologies Limited architects scalable enterprise ERPs, cloud SaaS systems (RepairSoft, FabPharma), and applied AI platforms in Bangladesh.',
-    '/'
-  );
-  nextTick(() => {
-    setTimeout(() => {
-      scrollToTarget(targetId, true);
-    }, 60);
-  });
 };
 
 onMounted(() => {
@@ -178,7 +182,7 @@ onMounted(() => {
 
   if (currentPage.value === 'home' && window.location.hash) {
     const target = window.location.hash.replace('#', '');
-    if (['services', 'case-studies', 'blog', 'process', 'portfolio', 'about', 'contact', 'faq'].includes(target)) {
+    if (['software-development', 'services', 'ai-solutions', 'products', 'portfolio', 'case-studies', 'industries', 'blog', 'process', 'about', 'careers', 'contact', 'faq'].includes(target)) {
       setTimeout(() => {
         scrollToTarget(target, true);
       }, 200);
@@ -200,28 +204,100 @@ onUnmounted(() => {
     <!-- Persistent Unified Floating Navbar across ALL Pages (Home, Blog, Case Studies) -->
     <PremiumNav 
       :theme="theme" 
-      :items="navItems" 
       :current-page="currentPage"
       @toggle-theme="toggleTheme" 
       @navigate="handleNavAction"
     />
 
-    <!-- Main Homepage View -->
+    <!-- Main Homepage View (Clean, High-Converting Overview) -->
     <main v-if="currentPage === 'home'">
       <HeroSection />
       <PartnersSection />
-      <ServicesSection />
-      <CaseStudiesSection @open-case-study="openCaseStudy" @view-all-case-studies="navigateTo('case-studies')" />
-      <BlogSection @select-post="openBlogPost" />
-      <ProcessSection />
-      <ImpactSection />
       <AboutSection />
-      <PortfolioSection />
+      <ProductsSection />
+      <AiSolutionsSection />
+      <CaseStudiesSection @open-case-study="openCaseStudy" @view-all-case-studies="navigateTo('case-studies')" />
       <TestimonialsSection />
-      <TechStackSection />
-      <FaqSection />
       <ContactSection />
     </main>
+
+    <!-- Dedicated Standalone Subpages -->
+    <div v-else-if="currentPage === 'about'" class="pt-24 min-h-[80vh]">
+      <div class="container py-4">
+        <button @click="navigateTo('home')" class="text-xs font-bold text-[var(--brand-teal-light)] hover:underline flex items-center gap-1.5 cursor-pointer">
+          &larr; Back to Home
+        </button>
+      </div>
+      <AboutSection />
+      <ImpactSection />
+    </div>
+
+    <div v-else-if="currentPage === 'services'" class="pt-24 min-h-[80vh]">
+      <div class="container py-4">
+        <button @click="navigateTo('home')" class="text-xs font-bold text-[var(--brand-teal-light)] hover:underline flex items-center gap-1.5 cursor-pointer">
+          &larr; Back to Home
+        </button>
+      </div>
+      <ServicesSection />
+      <ProcessSection />
+      <TechStackSection />
+    </div>
+
+    <div v-else-if="currentPage === 'ai-solutions'" class="pt-24 min-h-[80vh]">
+      <div class="container py-4">
+        <button @click="navigateTo('home')" class="text-xs font-bold text-[var(--brand-teal-light)] hover:underline flex items-center gap-1.5 cursor-pointer">
+          &larr; Back to Home
+        </button>
+      </div>
+      <AiSolutionsSection />
+    </div>
+
+    <div v-else-if="currentPage === 'products'" class="pt-24 min-h-[80vh]">
+      <div class="container py-4">
+        <button @click="navigateTo('home')" class="text-xs font-bold text-[var(--brand-teal-light)] hover:underline flex items-center gap-1.5 cursor-pointer">
+          &larr; Back to Home
+        </button>
+      </div>
+      <ProductsSection />
+      <PortfolioSection />
+    </div>
+
+    <div v-else-if="currentPage === 'industries'" class="pt-24 min-h-[80vh]">
+      <div class="container py-4">
+        <button @click="navigateTo('home')" class="text-xs font-bold text-[var(--brand-teal-light)] hover:underline flex items-center gap-1.5 cursor-pointer">
+          &larr; Back to Home
+        </button>
+      </div>
+      <IndustriesSection />
+    </div>
+
+    <div v-else-if="currentPage === 'careers'" class="pt-24 min-h-[80vh]">
+      <div class="container py-4">
+        <button @click="navigateTo('home')" class="text-xs font-bold text-[var(--brand-teal-light)] hover:underline flex items-center gap-1.5 cursor-pointer">
+          &larr; Back to Home
+        </button>
+      </div>
+      <CareersSection />
+    </div>
+
+    <div v-else-if="currentPage === 'contact'" class="pt-24 min-h-[80vh]">
+      <div class="container py-4">
+        <button @click="navigateTo('home')" class="text-xs font-bold text-[var(--brand-teal-light)] hover:underline flex items-center gap-1.5 cursor-pointer">
+          &larr; Back to Home
+        </button>
+      </div>
+      <ContactSection />
+      <FaqSection />
+    </div>
+
+    <div v-else-if="currentPage === 'blog'" class="pt-24 min-h-[80vh]">
+      <div class="container py-4">
+        <button @click="navigateTo('home')" class="text-xs font-bold text-[var(--brand-teal-light)] hover:underline flex items-center gap-1.5 cursor-pointer">
+          &larr; Back to Home
+        </button>
+      </div>
+      <BlogSection @select-post="openBlogPost" />
+    </div>
 
     <!-- All Case Studies Page -->
     <AllCaseStudies

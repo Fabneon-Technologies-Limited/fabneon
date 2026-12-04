@@ -105,7 +105,7 @@ export const caseStudies: CaseStudyData[] = [
   },
   {
     id: 'repairsoft',
-    title: 'RepairSoft (GKTool)',
+    title: 'RepairSoft',
     subtitle: 'Electronics Service Bench & Workshop Operating System',
     client: 'Mobile Engineering Ecosystem & Workshop Franchises',
     badge: 'Enterprise Workshop SaaS',

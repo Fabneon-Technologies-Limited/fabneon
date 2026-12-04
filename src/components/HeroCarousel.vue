@@ -82,17 +82,42 @@ onUnmounted(() => {
           :class="getSlideClass(idx)"
           @click="setActive(idx)"
         >
-          <img :src="item.image || item.img" :alt="item.name + ' — ' + item.role + ' at Fabneon Technologies Limited'" width="360" height="450" loading="lazy" decoding="async" />
+          <img 
+            :src="item.image || item.img" 
+            :alt="item.name + ' — ' + item.role + ' at Fabneon Technologies Limited'" 
+            width="360" 
+            height="450" 
+            loading="lazy" 
+            decoding="async" 
+            style="object-position: 50% 20%;"
+          />
           <div class="slide-overlay">
             <template v-if="item.name || item.role">
-              <div class="slide-text-container absolute inset-x-0 bottom-0 p-6 pt-16 pb-10 flex flex-col items-center justify-end z-10 pointer-events-none">
-                <h3 class="slide-title mb-2 text-center">{{ item.name }}</h3>
-                <p class="slide-role m-0 text-center" :class="item.colorClass">{{ item.role }}</p>
+              <div class="slide-text-container absolute inset-x-0 bottom-0 p-6 pt-16 pb-8 flex flex-col items-center justify-end z-10 pointer-events-none">
+                <h3 class="slide-title mb-1 text-center font-bold text-lg text-white drop-shadow-md">{{ item.name }}</h3>
+                <p class="slide-role m-0 text-center text-xs font-semibold drop-shadow" :class="item.colorClass || 'text-cyan-400'">{{ item.role }}</p>
               </div>
             </template>
           </div>
         </div>
       </div>
+    </div>
+    
+    <!-- Direct Leadership Selector -->
+    <div class="mt-4 flex items-center justify-center gap-2 z-20">
+      <button 
+        v-for="(item, idx) in displayItems" 
+        :key="idx"
+        type="button"
+        @click="setActive(idx)"
+        class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5"
+        :class="idx === activeIndex 
+          ? 'bg-[#00D2B4] text-[#042f2e] font-bold shadow-md ring-2 ring-[#00D2B4]/40' 
+          : 'bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-300 dark:hover:bg-slate-700'"
+      >
+        <span class="w-2 h-2 rounded-full" :class="idx === activeIndex ? 'bg-[#042f2e]' : 'bg-slate-400 dark:bg-slate-500'"></span>
+        <span>{{ item.name }}</span>
+      </button>
     </div>
   </div>
 </template>

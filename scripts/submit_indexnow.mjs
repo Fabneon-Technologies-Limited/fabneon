@@ -1,62 +1,54 @@
 // scripts/submit_indexnow.mjs
-// Automates instant pinging of Bing, Microsoft Copilot, ChatGPT, and Yandex via IndexNow
+// Fetches canonical URLs directly from the validated live sitemap.xml and submits them to IndexNow.
 
-const INDEXNOW_KEY = 'f5e831b46bc0a1a21f449847b90842bb';
-const HOST = 'fabneon.com';
-const KEY_LOCATION = `https://${HOST}/${INDEXNOW_KEY}.txt`;
+const INDEXNOW_KEY = 'f5e831b46bc0a1a21f449847b90842bb'
+const HOST = 'fabneon.com'
+const KEY_LOCATION = `https://${HOST}/${INDEXNOW_KEY}.txt`
 
-const URLS = [
-  `https://${HOST}/`,
-  `https://${HOST}/case-studies`,
-  `https://${HOST}/case-study/repairsoft`,
-  `https://${HOST}/case-study/fabpharma`,
-  `https://${HOST}/case-study/gkiti`,
-  `https://${HOST}/case-study/campus-erp`,
-  `https://${HOST}/case-study/hifz-erp`,
-  `https://${HOST}/case-study/itrust`,
-  `https://${HOST}/blog/offline-first-architecture-flutter-sqlite`,
-  `https://${HOST}/blog/multi-tenant-database-isolation-saas`,
-  `https://${HOST}/blog/forensic-drm-video-protection-canvas`,
-  `https://${HOST}/blog/sub-second-ecommerce-architecture-nuxt3`,
-  `https://${HOST}/terms`,
-  `https://${HOST}/privacy`
-];
+const sitemapArg = process.argv.find((a) => a.startsWith('--sitemap='))
+const SITEMAP_URL = sitemapArg ? sitemapArg.replace('--sitemap=', '') : `https://${HOST}/sitemap.xml`
 
 async function submitIndexNow() {
+  console.log(`Fetching canonical URLs from ${SITEMAP_URL}...`)
+  const smRes = await fetch(SITEMAP_URL)
+  if (!smRes.ok) {
+    throw new Error(`Failed to fetch sitemap (${smRes.status} ${smRes.statusText})`)
+  }
+  const xml = await smRes.text()
+  const urls = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)]
+    .map((m) => m[1].trim())
+    .filter((u) => u.startsWith(`https://${HOST}/`))
+
+  if (!urls.length) {
+    throw new Error('No valid canonical URLs found in sitemap.xml; aborting IndexNow submission.')
+  }
+
   const payload = {
     host: HOST,
     key: INDEXNOW_KEY,
     keyLocation: KEY_LOCATION,
-    urlList: URLS
-  };
+    urlList: urls,
+  }
 
-  const endpoints = [
-    'https://api.indexnow.org/indexnow',
-    'https://www.bing.com/indexnow'
-  ];
+  const endpoint = 'https://api.indexnow.org/indexnow'
+  console.log(`Pinging IndexNow (${endpoint}) with ${urls.length} validated sitemap URLs...`)
+  const response = await fetch(endpoint, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json; charset=utf-8' },
+    body: JSON.stringify(payload),
+  })
 
-  for (const endpoint of endpoints) {
-    try {
-      console.log(`Pinging IndexNow endpoint: ${endpoint}...`);
-      const response = await fetch(endpoint, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json; charset=utf-8'
-        },
-        body: JSON.stringify(payload)
-      });
-
-      console.log(`Response status from ${endpoint}: ${response.status} ${response.statusText}`);
-      if (response.status === 200 || response.status === 202) {
-        console.log(`✓ Successfully notified ${endpoint} for ${URLS.length} URLs!`);
-      } else {
-        const text = await response.text();
-        console.log(`Response body: ${text}`);
-      }
-    } catch (err) {
-      console.error(`Error pinging ${endpoint}:`, err);
-    }
+  console.log(`Response status from ${endpoint}: ${response.status} ${response.statusText}`)
+  if (response.status === 200 || response.status === 202) {
+    console.log(`✓ Successfully notified ${endpoint} for ${urls.length} canonical URLs!`)
+  } else {
+    const text = await response.text()
+    console.log(`Response body: ${text}`)
+    process.exitCode = 1
   }
 }
 
-submitIndexNow();
+submitIndexNow().catch((err) => {
+  console.error('IndexNow submission failed:', err)
+  process.exit(1)
+})

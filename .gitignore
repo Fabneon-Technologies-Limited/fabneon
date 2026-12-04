@@ -10,6 +10,10 @@ lerna-debug.log*
 node_modules
 dist
 dist-ssr
+.nuxt
+.output
+.data
+public/uploads
 *.local
 
 # Local Env Files
